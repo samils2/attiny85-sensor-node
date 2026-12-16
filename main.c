@@ -1,19 +1,24 @@
+#ifndef F_CPU
+#define F_CPU 1000000UL
+#endif
 
 #include <avr/io.h>
+#include <util/delay.h>
 
-#define LED_PIN   PB0          /* must be a PWM pin: PB0, PB1 or PB4 */
+#define LED_PIN       PB0      /* any free I/O pin works for blinking */
+#define MIN_DELAY_MS  50       /* fastest half-period */
+#define MS_PER_STEP   4        /* 255 steps * 4 ms + 50 ms = ~1070 ms */
 
 static void adc_init(void)
 {
-    /* VCC as reference (REFS2:0 = 000), left-adjust result (ADLAR)
-     * so the top 8 bits sit in ADCH, channel ADC3 (PB3). */
+    /* VCC as reference, left-adjust result (ADLAR) so the top
+     * 8 bits sit in ADCH, channel ADC3 (PB3). */
     ADMUX = (1 << ADLAR) | (1 << MUX1) | (1 << MUX0);
 
-    /* Disable the digital input buffer on PB3 to cut power and noise. */
+    /* Disable the digital input buffer on the analog pin. */
     DIDR0 = (1 << ADC3D);
 
-    /* Enable the ADC; prescaler /8 -> 1 MHz / 8 = 125 kHz
-     * (the ADC needs 50-200 kHz for full resolution). */
+    /* Enable the ADC; prescaler /8 -> 125 kHz (needs 50-200 kHz). */
     ADCSRA = (1 << ADEN) | (1 << ADPS1) | (1 << ADPS0);
 }
 
@@ -24,23 +29,23 @@ static uint8_t adc_read8(void)
     return ADCH;                       /* 8-bit result, 0-255 */
 }
 
-static void pwm_init(void)
+/* _delay_ms() needs a compile-time constant, so wait in 1 ms steps. */
+static void delay_ms_var(uint16_t ms)
 {
-    DDRB |= (1 << LED_PIN);            /* LED pin as output */
-
-    /* Timer0 fast PWM (WGM01:0 = 11), non-inverting on OC0A.
-     * No prescaler: 1 MHz / 256 = ~3.9 kHz, too fast to see flicker. */
-    TCCR0A = (1 << COM0A1) | (1 << WGM01) | (1 << WGM00);
-    TCCR0B = (1 << CS00);
-    OCR0A  = 0;                        /* start with the LED off */
+    while (ms--) {
+        _delay_ms(1);
+    }
 }
 
 int main(void)
 {
+    DDRB |= (1 << LED_PIN);            /* LED pin as output */
     adc_init();
-    pwm_init();
 
     for (;;) {
-        OCR0A = adc_read8();           /* pot position -> duty cycle */
+        uint16_t half_period = MIN_DELAY_MS + (uint16_t)adc_read8() * MS_PER_STEP;
+
+        PORTB ^= (1 << LED_PIN);       /* toggle the LED */
+        delay_ms_var(half_period);
     }
 }
