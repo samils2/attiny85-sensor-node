@@ -50,6 +50,15 @@ I used through-hole components throughout so the board can be hand-soldered.
 | LEDs and resistors | 330, 1k, & 10k Ω |
 | USBasp programmer | For flashing (not part of the board) |
 
+## Test Plan
+
+Tests 1–3 are done before programming the chip; tests 4–5 are done with the blink-rate firmware loaded.
+
+1. **GND connectivity check (unpowered):** Continuity-test the GND pin (pin 4) against all other ground points on the board (decoupling capacitor ground leg, ISP header GND pin) to confirm an unbroken ground connection. Also confirm there is no short between VCC and GND.
+2. **ISP header connectivity check (unpowered):** Continuity-test each ISP header pin to its ATtiny85 pin (MOSI → PB0/pin 5, MISO → PB1/pin 6, SCK → PB2/pin 7, RESET → PB5/pin 1, VCC → pin 8, GND → pin 4) to confirm the programming header is wired correctly before programming the chip.
+3. **VCC voltage check (powered):** With power applied, measure the voltage at the VCC pin (pin 8) relative to GND (pin 4) with a multimeter and confirm it reads 5 V.
+4. **LED functional test:** Program the firmware over ISP and confirm the LED blinks, verifying the digital output path and the current-limiting resistor. Optionally, measure the voltage across the 330 Ω resistor to confirm the LED current (I = V / 330 Ω).
+5. **ADC functional test:** Sweep the potentiometer through its full range and confirm the blink rate changes smoothly and in one direction (fast at one end, slow at the other). This verifies the wiper → PB3 (ADC3) path and the ADC conversion. Optionally, measure the wiper voltage with a multimeter at each end and at the midpoint.
 
 
 
