@@ -1,19 +1,3 @@
-/*
- * ATtiny85 Sensor Node: potentiometer -> LED brightness
- *
- * Reads a potentiometer on PB3 (ADC3) and sets the LED brightness
- * with hardware PWM on PB0 (OC0A).
- *
- * Clock:  internal 8 MHz RC with CKDIV8 (factory default) = 1 MHz
- * Build:  avr-gcc -mmcu=attiny85 -DF_CPU=1000000UL -Os -o main.elf main.c
- *         avr-objcopy -O ihex -R .eeprom main.elf main.hex
- * Flash:  avrdude -c usbasp -p t85 -U flash:w:main.hex:i
- *
- * Pin map (match to your schematic):
- *   PB0 (pin 5) - LED via 330 ohm  (PWM, OC0A)  <- also MOSI during ISP
- *   PB3 (pin 2) - potentiometer wiper (ADC3)    <- moved off PB2/SCK
- *   PB5 (pin 1) - RESET (pull-up to VCC)
- */
 
 #include <avr/io.h>
 
